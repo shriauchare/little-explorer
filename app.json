@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Little Explorer",
+    "slug": "little-explorer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.littleexplorer.kidsapp",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.littleexplorer.kidsapp",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Little Explorer",
+      "shortName": "Little Explorer",
+      "themeColor": "#FFFDF5",
+      "backgroundColor": "#FFFDF5",
+      "display": "standalone"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c2de70cb-cf9f-43e2-b2b8-bbbe29eec2cc"
+      }
+    },
+    "owner": "strangershri",
+    "plugins": [
+      "expo-audio",
+      "expo-asset"
+    ]
+  }
+}
