@@ -41,8 +41,6 @@ export default function App() {
         {screen.name === 'learn' && (
           <LearnScreen
             categoryId={screen.categoryId}
-            activeVoice={activeVoice}
-            onChangeVoice={setActiveVoice}
             onBack={goHome}
             onStartQuiz={(catId) => openQuiz(catId, lastChoiceCount)}
           />

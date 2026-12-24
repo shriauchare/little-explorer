@@ -8,25 +8,20 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { CATEGORY_MAP } from '../data/catalog';
-import { CategoryId, VoiceId } from '../data/types';
+import { CategoryId } from '../data/types';
 import { ItemIllustration } from '../components/illustrations/ItemIllustration';
 import { BouncyCard } from '../components/BouncyCard';
 import { SpeakerButton } from '../components/SpeakerButton';
-import { VoiceSwitcher } from '../components/VoiceSwitcher';
 import { playItemSfx, playSfx, speakThenPlaySfx, stopSpeech } from '../services/audio';
 
 interface Props {
   categoryId: CategoryId;
-  activeVoice: VoiceId;
-  onChangeVoice: (voice: VoiceId) => void;
   onBack: () => void;
   onStartQuiz: (categoryId: CategoryId) => void;
 }
 
 export const LearnScreen: React.FC<Props> = ({
   categoryId,
-  activeVoice,
-  onChangeVoice,
   onBack,
   onStartQuiz,
 }) => {
@@ -45,7 +40,23 @@ export const LearnScreen: React.FC<Props> = ({
 
   const safeIndex = Math.min(index, Math.max(0, items.length - 1));
   const item = items[safeIndex];
-  const artSize = Math.min(230, Math.max(150, Math.min(width * 0.44, height * 0.27)));
+  const artSize = Math.min(210, Math.max(140, Math.min(width * 0.42, height * 0.24)));
+
+  // Group items into 2-row columns for the bottom quick picker
+  const thumbColumns = useMemo(() => {
+    const half = Math.ceil(items.length / 2);
+    const cols: Array<Array<{ item: typeof items[number]; idx: number }>> = [];
+    for (let c = 0; c < half; c++) {
+      const col: Array<{ item: typeof items[number]; idx: number }> = [
+        { item: items[c], idx: c },
+      ];
+      if (c + half < items.length) {
+        col.push({ item: items[c + half], idx: c + half });
+      }
+      cols.push(col);
+    }
+    return cols;
+  }, [items]);
 
   useEffect(() => {
     if (!item) return;
@@ -245,13 +256,6 @@ export const LearnScreen: React.FC<Props> = ({
               <Text style={styles.tipText}>{item.funTip}</Text>
             </Pressable>
           ) : null}
-
-          {/* Quick 4-Voice Switcher right inside Learn mode */}
-          <VoiceSwitcher
-            activeVoice={activeVoice}
-            onChangeVoice={onChangeVoice}
-            compact
-          />
         </View>
 
         {/* Prev / Next Controls */}
@@ -279,40 +283,44 @@ export const LearnScreen: React.FC<Props> = ({
           </Pressable>
         </View>
 
-        {/* Quick Picker Strip */}
+        {/* 2-Row Quick Picker Strip */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.thumbScroll}
           contentContainerStyle={styles.thumbStrip}
         >
-          {items.map((it, idx) => {
-            const active = idx === safeIndex;
-            return (
-              <Pressable
-                key={it.id}
-                onPress={() => {
-                  playSfx('pop');
-                  setIndex(idx);
-                }}
-                style={[
-                  styles.thumb,
-                  {
-                    backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.72)',
-                    borderColor: active ? it.color : 'transparent',
-                  },
-                ]}
-              >
-                <ItemIllustration item={it} size={40} />
-                <Text
-                  style={[styles.thumbLabel, active && { color: it.color }]}
-                  numberOfLines={1}
-                >
-                  {it.name}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {thumbColumns.map((col, colIdx) => (
+            <View key={colIdx} style={styles.thumbColumn}>
+              {col.map(({ item: it, idx }) => {
+                const active = idx === safeIndex;
+                return (
+                  <Pressable
+                    key={it.id}
+                    onPress={() => {
+                      playSfx('pop');
+                      setIndex(idx);
+                    }}
+                    style={[
+                      styles.thumb,
+                      {
+                        backgroundColor: active ? '#FFFFFF' : 'rgba(255,255,255,0.75)',
+                        borderColor: active ? it.color : 'transparent',
+                      },
+                    ]}
+                  >
+                    <ItemIllustration item={it} size={36} />
+                    <Text
+                      style={[styles.thumbLabel, active && { color: it.color }]}
+                      numberOfLines={1}
+                    >
+                      {it.name}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
         </ScrollView>
       </View>
     </View>
@@ -586,20 +594,23 @@ const styles = StyleSheet.create({
   thumbScroll: {
     flexGrow: 0,
     flexShrink: 0,
-    marginTop: 10,
+    marginTop: 8,
   },
   thumbStrip: {
     paddingVertical: 4,
     paddingHorizontal: 2,
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  thumbColumn: {
     gap: 8,
   },
   thumb: {
     width: 72,
-    height: 74,
-    borderRadius: 18,
+    height: 66,
+    borderRadius: 16,
     borderWidth: 2.5,
-    paddingVertical: 5,
+    paddingVertical: 4,
     paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
