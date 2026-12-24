@@ -36,6 +36,7 @@ const MAX_ITEM_SFX_CACHE = 18;
 
 let currentVoicePlayer: AudioPlayer | null = null;
 let currentItemSfxPlayer: AudioPlayer | null = null;
+let chainedSfxTimer: ReturnType<typeof setTimeout> | null = null;
 let speakSeq = 0;
 
 export function isSoundEnabled(): boolean {
@@ -137,6 +138,10 @@ export async function playItemSfx(sfxKey?: string): Promise<void> {
 
 export function stopSpeech(): void {
   speakSeq += 1;
+  if (chainedSfxTimer) {
+    clearTimeout(chainedSfxTimer);
+    chainedSfxTimer = null;
+  }
   try {
     Speech.stop();
   } catch {
@@ -227,6 +232,48 @@ export function speak(text: string): void {
       });
     } catch {
       // Ignore if speech synthesis unavailable
+    }
+  });
+}
+
+/**
+ * Speaks the item name (e.g. "Dog!" or "Fire Truck!") and then immediately
+ * plays the real recorded animal/bird/vehicle sound effect.
+ */
+export function speakThenPlaySfx(text: string, sfxKey?: string): void {
+  if (!soundEnabled) return;
+  if (!sfxKey) {
+    speak(text);
+    return;
+  }
+
+  stopSpeech();
+  const seq = speakSeq;
+  const voice = activeVoice;
+
+  const triggerSfx = () => {
+    if (seq !== speakSeq || !soundEnabled) return;
+    playItemSfx(sfxKey);
+  };
+
+  playBundledVoice(text, voice, seq).then((played) => {
+    if (seq !== speakSeq || !soundEnabled) return;
+    if (played) {
+      // Short name clips ("Dog!", "Fire Truck!", "Hot Air Balloon!") take ~0.75-1.15s
+      const wordCount = text.trim().split(/\s+/).length;
+      const delayMs = Math.min(1350, Math.max(800, 620 + wordCount * 240));
+      chainedSfxTimer = setTimeout(triggerSfx, delayMs);
+      return;
+    }
+    try {
+      Speech.speak(text, {
+        language: voice === 'neerja' ? 'en-IN' : 'en-US',
+        pitch: 1.0,
+        rate: 0.92,
+        onDone: triggerSfx,
+      });
+    } catch {
+      triggerSfx();
     }
   });
 }

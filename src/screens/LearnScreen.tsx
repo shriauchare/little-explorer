@@ -13,7 +13,7 @@ import { ItemIllustration } from '../components/illustrations/ItemIllustration';
 import { BouncyCard } from '../components/BouncyCard';
 import { SpeakerButton } from '../components/SpeakerButton';
 import { VoiceSwitcher } from '../components/VoiceSwitcher';
-import { playItemSfx, playSfx, speak, stopSpeech } from '../services/audio';
+import { playItemSfx, playSfx, speakThenPlaySfx, stopSpeech } from '../services/audio';
 
 interface Props {
   categoryId: CategoryId;
@@ -50,7 +50,7 @@ export const LearnScreen: React.FC<Props> = ({
   useEffect(() => {
     if (!item) return;
     const timer = setTimeout(() => {
-      speak(item.learnSpeech);
+      speakThenPlaySfx(item.learnSpeech, item.sfxKey);
     }, 180);
     return () => {
       clearTimeout(timer);
@@ -61,7 +61,7 @@ export const LearnScreen: React.FC<Props> = ({
   const handleCardTap = () => {
     setPopCount((c) => c + 1);
     playSfx('pop');
-    speak(item.learnSpeech);
+    speakThenPlaySfx(item.learnSpeech, item.sfxKey);
   };
 
   const goPrev = () => {
